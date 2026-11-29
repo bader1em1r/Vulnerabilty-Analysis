@@ -6,7 +6,7 @@
 | Details | Information |
 |---|---|
 | Name | Baderi Emir |
-| Class | [Enter Your Class] |
+| ID | 52215226061 |
 | Lab Activity | Lab 4 – Active Footprinting |
 | Target Application | OWASP Juice Shop |
 | Attacker System | Kali Linux |
@@ -66,7 +66,7 @@ The command was used to verify that the OWASP Juice Shop container was running a
 
 **Evidence:**
 
-![Docker Status](screenshots/01_JuiceShop_Docker_Status.png)
+![Docker Status](01_JuiceShop_Docker_Status.png)
 
 ### 3.4 OWASP Juice Shop Web Interface
 
