@@ -78,10 +78,6 @@ The discovered virtual machines were investigated further to identify the Bluemo
 
 **Target IP:** To be confirmed from the target identification scan.
 
-**Evidence:**
-
-![Network Discovery](screenshots/01_network_discovery.png)
-
 ---
 
 ## 4. Reconnaissance and Port Scanning
@@ -105,10 +101,6 @@ sudo nmap -sC -sV -p- -T4 <TARGET_IP> -oN nmap_scan.txt
 | `-oN` | Save scan results in normal format |
 
 The scan results were used to identify services that could be investigated further.
-
-**Evidence:**
-
-![Nmap Scan](screenshots/02_nmap_scan.png)
 
 ---
 
@@ -135,10 +127,6 @@ Further investigation of the directory and its page source revealed a QR code im
 
 The QR code was investigated because it could contain information useful for accessing other services.
 
-**Evidence:**
-
-![Web Enumeration](screenshots/03_web_enumeration.png)
-
 ---
 
 ## 6. QR Code Analysis
@@ -162,10 +150,6 @@ zbarimg .QR_C0d3.png
 The decoded QR code revealed FTP login information.
 
 This information was used during the next stage to investigate the FTP service.
-
-**Evidence:**
-
-![QR Code Analysis](screenshots/04_qr_code_analysis.png)
 
 ---
 
@@ -205,10 +189,6 @@ bye
 
 The downloaded files provided information that was useful for the SSH password testing stage.
 
-**Evidence:**
-
-![FTP Enumeration](screenshots/05_ftp_enumeration.png)
-
 ---
 
 ## 8. SSH Password Brute-Force Attack
@@ -240,10 +220,6 @@ ssh robin@<TARGET_IP>
 ```
 
 Successful authentication provided initial access to the Robin account.
-
-**Evidence:**
-
-![Hydra Attack](screenshots/06_hydra_attack.png)
 
 ---
 
@@ -283,10 +259,6 @@ id
 ```
 
 **Result:** Successfully obtained access to the Jerry account.
-
-**Evidence:**
-
-![Robin to Jerry Privilege Escalation](screenshots/07_robin_to_jerry.png)
 
 ---
 
@@ -336,10 +308,6 @@ The output confirmed successful root access.
 
 **Result:** Successfully obtained root privileges.
 
-**Evidence:**
-
-![Jerry to Root Privilege Escalation](screenshots/08_jerry_to_root.png)
-
 ---
 
 ## 11. Root Flag Capture
@@ -368,10 +336,6 @@ Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}
 | Intermediate Access | Jerry |
 | Final Access | Root |
 | Root Flag | Successfully Captured |
-
-**Evidence:**
-
-![Root Flag](screenshots/09_root_flag.png)
 
 ---
 
