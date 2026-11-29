@@ -214,10 +214,6 @@ The assessment identified an open HTTP port, a closed HTTPS port, and several HT
 
 No exploitable vulnerability was confirmed through the Nmap and cURL commands performed in this activity.
 
-**Evidence:**
-
-![Findings Summary](06_Findings_Summary.png)
-
 ---
 
 ## 7. Lab Environment Overview
