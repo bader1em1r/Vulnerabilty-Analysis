@@ -321,12 +321,3 @@ This practical exercise improved my understanding of web reconnaissance, directo
 Additional network connectivity evidence:
 
 ![AttackBox Network Connectivity](AttackBox%20terminal%20showing%20network%20interface%20and%20successful%20ping.png)
-
----
-
-## 9. References
-
-- [TryHackMe - Room 404](https://tryhackme.com/room/hh-room404-804573bf)
-- [Nmap Documentation](https://nmap.org/book/man.html)
-- [Git Documentation](https://git-scm.com/docs)
-- [Wget Manual](https://www.gnu.org/software/wget/manual/wget.html)
