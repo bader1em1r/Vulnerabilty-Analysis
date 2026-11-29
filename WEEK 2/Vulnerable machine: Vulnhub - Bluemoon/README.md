@@ -320,9 +320,6 @@ evidence.
                           host access             administrators; treat
                                                   it as privileged access
 
-  Sensitive files and     Confidentiality and     Apply restrictive file
-  flags readable after    integrity of the system permissions and monitor
-  privilege escalation    are compromised         privileged activity
   -----------------------------------------------------------------------
 
 ## 11. Conclusion
