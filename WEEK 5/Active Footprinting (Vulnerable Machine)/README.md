@@ -66,7 +66,7 @@ The command was used to verify that the OWASP Juice Shop container was running a
 
 **Evidence:**
 
-![Docker Status](01_JuiceShop_Docker_Status.png)
+![Docker Status](01_JuiceShop_Docker_Status.png.png)
 
 ### 3.4 OWASP Juice Shop Web Interface
 
