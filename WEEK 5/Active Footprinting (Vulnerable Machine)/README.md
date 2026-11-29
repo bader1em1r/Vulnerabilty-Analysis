@@ -80,7 +80,7 @@ The homepage confirmed that the target application was accessible.
 
 **Evidence:**
 
-![Juice Shop Interface](screenshots/02_JuiceShop_Web_Interface.png)
+![Juice Shop Interface](02_JuiceShop_Web_Interface.png)
 
 ---
 
@@ -102,7 +102,7 @@ These commands were used to identify the available network interfaces and routin
 
 **Evidence:**
 
-![Attacker IP Configuration](screenshots/03_Attacker_IP_Configuration.png)
+![Attacker IP Configuration](03_Attacker_IP_Configuration.png)
 
 **Note:** The target application was accessed through 127.0.0.1. This is the local loopback address of the Kali Linux machine, not a separate victim machine.
 
@@ -139,7 +139,7 @@ The scan successfully identified the accessible HTTP service. The application wa
 
 **Evidence:**
 
-![Nmap Web Port Scan](screenshots/04_Nmap_Web_Port_Scan.png)
+![Nmap Web Port Scan](04_Nmap_Web_Port_Scan.png)
 
 ---
 
@@ -190,7 +190,7 @@ The presence of `X-Content-Type-Options` and `X-Frame-Options` indicates that ce
 
 **Evidence:**
 
-![HTTP Response Headers](screenshots/05_HTTP_Response_Headers.png)
+![HTTP Response Headers](05_HTTP_Response_Headers.png)
 
 ---
 
@@ -216,7 +216,7 @@ No exploitable vulnerability was confirmed through the Nmap and cURL commands pe
 
 **Evidence:**
 
-![Findings Summary](screenshots/06_Findings_Summary.png)
+![Findings Summary](06_Findings_Summary.png)
 
 ---
 
@@ -227,10 +227,6 @@ The lab environment consists of Kali Linux as the attacker system and OWASP Juic
 Both the attacker tools and target application operate on the same Kali Linux machine. The target application is accessed through the local loopback address `127.0.0.1` on port 80.
 
 This setup provides an isolated local environment for conducting basic web service discovery and HTTP response analysis.
-
-**Evidence:**
-
-![Lab Environment](screenshots/07_Lab_Environment.png)
 
 ---
 
