@@ -456,6 +456,7 @@ The successful capture of the root flag demonstrated the impact of combining mul
 This practical improved my understanding of reconnaissance, enumeration, service analysis, credential attacks, Linux privilege escalation, and vulnerability assessment methodology.
 
 
+
 All activities were performed for educational purposes and to improve practical cybersecurity and vulnerability assessment skills.
 
 The techniques documented in this repository should only be used on systems where explicit authorization has been granted.
