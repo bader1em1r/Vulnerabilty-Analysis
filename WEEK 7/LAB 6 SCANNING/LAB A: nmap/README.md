@@ -198,10 +198,6 @@ Nmap scanned TCP ports 1 through 100. All 100 ports were reported as closed.
 
 No open ports were discovered within this range because the HTTP server was running on port 8000, which was outside the scanned range.
 
-**Screenshot:**
-
-![First 100 Ports](07_First_100_Ports.png)
-
 ### 5.6 Scan the First 1000 Ports
 
 **Command:**
@@ -223,9 +219,9 @@ Nmap scanned TCP ports 1 through 1000. All 1000 ports were reported as closed.
 
 This result was expected because the HTTP server was configured to run on port 8000, which was not included in the scanning range.
 
-**Screenshot:**
+**First 100 and 1000 Screenshot:**
 
-![First 1000 Ports](08_First_1000_Ports.png)
+![First 100 and 1000 Ports](07_Port_Range_Scan.png)
 
 ### 5.7 Operating System and Service Detection (-O -sV)
 
@@ -254,7 +250,7 @@ Although the operating system could not be identified precisely, Nmap successful
 
 **Screenshot:**
 
-![OS and Service Detection](09_OS_and_Service_Detection.png)
+![OS and Service Detection](08_OS_and_Service_Detection.png)
 
 ## 6. Findings and Results Summary
 
