@@ -41,13 +41,3 @@
 
 - **CVE-2020-1938**: the main Ghostcat CVE (Apache Tomcat AJP)
 - **CVE-2020-1745**: the related CVE for the same flaw (Undertow), also listed by Nessus
-
-## Remediation
-
-- Upgrade Apache Tomcat to **7.0.100, 8.5.51, 9.0.31** or later.
-- If AJP is not needed, **disable the AJP connector** (port 8009).
-- If AJP is needed, configure it to **require authorization** (a `secret`) and restrict it to localhost or trusted hosts using a firewall.
-
-## Reference
-
-- Red Hat: https://access.redhat.com/security/cve/CVE-2020-1745
