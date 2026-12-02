@@ -6,6 +6,8 @@
 
 **8009**
 
+![Affected Port Number](03_Affected_Port_and_Protocol.png)
+
 ### 2. What is the affected protocol?
 
 **TCP**. The service is **AJP13** (Apache JServ Protocol), the Apache Tomcat connector.
