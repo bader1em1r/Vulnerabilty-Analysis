@@ -12,6 +12,8 @@
 
 **TCP**. The service is **AJP13** (Apache JServ Protocol), the Apache Tomcat connector.
 
+![Affected Port Number](03_Affected_Port_and_Protocol.png)
+
 ### 3. What is the CVSS score of the vulnerability?
 
 | Metric | Value |
@@ -22,6 +24,8 @@
 | CVSS v2.0 Vector | `AV:N/AC:L/Au:N/C:P/I:P/A:P` |
 | VPR Score | 9.6 |
 | Nessus Risk Factor | High |
+
+![CVSS Score](04_Risk_Information.png)
 
 ### 4. Can you find any exploit related to this vulnerability?
 
@@ -34,12 +38,11 @@
 
 **How the exploit works:** a remote, unauthenticated attacker can abuse the AJP connector to read files from the web application (for example `WEB-INF/web.xml` and configuration files). If the server also allows file uploads, the attacker can upload JSP code disguised as another file type and achieve **Remote Code Execution (RCE)**.
 
-**Public exploits and tools:**
-
-- Metasploit module: `auxiliary/admin/http/tomcat_ghostcat`
-- Public PoC scripts and Exploit-DB entries for "Apache Tomcat AJP File Read / CVE-2020-1938"
+![Related Exploitation](05_Vulnerability_Information.png)
 
 ### 5. CVE for this vulnerability
 
 - **CVE-2020-1938**: the main Ghostcat CVE (Apache Tomcat AJP)
 - **CVE-2020-1745**: the related CVE for the same flaw (Undertow), also listed by Nessus
+
+![CVE vulnerability](06_Vulnerability_CVE.png)
