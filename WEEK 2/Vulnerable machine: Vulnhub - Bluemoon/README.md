@@ -1,426 +1,330 @@
-# Vulnerability Assessment: VulnHub Bluemoon 2021
+# Vulnerability Assessment – VulnHub Bluemoon 2021
 
 ## 1. Introduction
 
-This repository documents the Vulnerability Assessment practical conducted on the **Bluemoon 2021** vulnerable virtual machine from VulnHub.
+This report documents the vulnerability assessment of the **Bluemoon 2021** intentionally vulnerable virtual machine from VulnHub. The assessment was carried out in an isolated VirtualBox laboratory using Kali Linux as the attacker machine.
 
-The objective of this assessment is to identify security vulnerabilities, enumerate available services, obtain initial access, perform privilege escalation, and ultimately gain root access to the target machine.
+The objective was to follow a systematic assessment methodology: discover the target, scan and enumerate its services, investigate the exposed web and FTP information, obtain an initial user account, and escalate privileges until **ROOT access** was achieved.
 
-The assessment follows a structured penetration testing methodology involving:
+The assessment was completed successfully. The final root flag is recorded in Section 10.
 
-- Network reconnaissance
-- Port scanning and service enumeration
-- Web enumeration
-- QR code analysis
-- FTP enumeration
-- SSH password brute-force testing
-- Privilege escalation
-- Root flag identification
+## 2. Scope and Lab Environment
 
-The assessment was successfully completed, and root access was obtained on the Bluemoon target machine.
+Testing was limited to the Bluemoon virtual machine running in the local VirtualBox laboratory.
 
----
-
-## 2. Lab Environment
-
-The assessment was performed using an isolated virtual laboratory environment.
-
-| Component | Description |
+| Component | Configuration |
 |---|---|
-| Attacker Machine | Kali Linux |
-| Target Machine | Bluemoon 2021 |
-| Virtualization Software | Oracle VirtualBox |
-| Network Configuration | Host-Only Adapter |
-| Network Range | 192.168.56.0/24 |
-| Assessment Type | Vulnerability Assessment |
+| Attacker machine | Kali Linux |
+| Target machine | VulnHub Bluemoon 2021 |
+| Virtualization | Oracle VirtualBox |
+| Network mode | Host-Only Adapter |
+| Network range | 192.168.56.0/24 |
+| Assessment type | Vulnerability assessment / controlled penetration test |
 
-### Tools Used
+### Tools used
 
-| Tool | Purpose |
+| Tool | Purpose in this assessment |
 |---|---|
-| Netdiscover | Identify active devices on the network |
-| Nmap | Discover open ports and running services |
-| DIRB | Identify hidden directories and files |
-| Wget | Download files from the target web server |
-| ZBar | Decode QR code information |
-| FTP | Enumerate files on the FTP service |
-| Hydra | Perform SSH password brute-force testing |
-| SSH | Establish remote access to the target |
-| Docker | Demonstrate privilege escalation |
+| Netdiscover | Discover active hosts on the Host-Only network |
+| Nmap | Identify target ports and services |
+| DIRB | Enumerate web directories and files |
+| Wget | Retrieve the QR-code image from the web server |
+| ZBar | Decode the QR-code image |
+| FTP | Access and retrieve files from the FTP service |
+| Hydra | Test the Robin account against the supplied password list |
+| SSH | Connect to the target using the discovered account |
+| Docker | Demonstrate the privilege-escalation path from Jerry to root |
 
----
+## 3. Methodology
 
-## 3. Network Configuration and Discovery
+The assessment followed this sequence:
 
-Both Kali Linux and Bluemoon were configured using the same Host-Only Adapter in VirtualBox.
+1. **Reconnaissance:** identify the target VM on the isolated network.
+2. **Scanning:** scan the identified target and determine exposed services.
+3. **Enumeration:** investigate the web service, hidden resources, QR code, and FTP files.
+4. **Initial access:** use the information obtained during enumeration to gain SSH access as Robin.
+5. **Privilege escalation:** investigate the Robin account and escalate to Jerry.
+6. **Root access:** identify the Docker privilege and obtain a root shell.
+7. **Verification:** confirm root privileges and retrieve the root flag.
 
-This configuration allowed both virtual machines to communicate through an isolated virtual network.
+Each stage below includes the relevant evidence from the folders in this repository, followed by an explanation of what the evidence demonstrates.
 
-### 3.1 Network Discovery
+## 4. Reconnaissance – Host Discovery
 
-Netdiscover was used to identify active devices within the network.
+### Objective
 
-**Command:**
+Before scanning services, I needed to identify which IP address belonged to the Bluemoon virtual machine. Both virtual machines were placed on the same Host-Only network so they could communicate without exposing the lab target to an external network.
+
+### Command
 
 ```bash
 sudo netdiscover -i eth0 -r 192.168.56.0/24
 ```
 
-The discovery process identified the following addresses:
+The discovery output showed active addresses on the Host-Only network, including `192.168.56.100` and `192.168.56.101`. These were treated as candidate virtual-machine addresses and required further checking before identifying the target.
 
-| IP Address | Description |
-|---|---|
-| 192.168.56.1 | Host-Only network interface |
-| 192.168.56.100 | Discovered virtual machine |
-| 192.168.56.101 | Discovered virtual machine |
+**Important:** the discovery output alone does not prove which candidate is Bluemoon. The target address should be the address confirmed by the subsequent scan.
 
-The discovered virtual machines were investigated further to identify the Bluemoon target.
+### Evidence – Reconnaissance
 
-**Target IP:** To be confirmed from the target identification scan.
+![Reconnaissance evidence 1](Reconnaissance/image.png)
 
----
+![Reconnaissance evidence 2](Reconnaissance/Image2.png)
 
-## 4. Reconnaissance and Port Scanning
+**Finding:** Host discovery identified active devices on the lab network. This established the candidates for the next stage, but service scanning was needed to confirm the Bluemoon target.
 
-After identifying the target machine, Nmap was used to enumerate its available ports and services.
+## 5. Scanning – Port and Service Identification
 
-**Command:**
+### Objective
+
+After identifying the target candidate, I used Nmap to determine which TCP ports were open and which services were running. This information was necessary to select the appropriate enumeration techniques.
+
+### Command
 
 ```bash
 sudo nmap -sC -sV -p- -T4 <TARGET_IP> -oN nmap_scan.txt
 ```
 
-### Nmap Options
+### Explanation of the options
 
-| Option | Description |
+| Option | Explanation |
 |---|---|
-| `-sC` | Execute default Nmap scripts |
-| `-sV` | Detect service versions |
-| `-p-` | Scan all TCP ports |
-| `-T4` | Use faster scan timing |
-| `-oN` | Save scan results in normal format |
+| `-sC` | Runs Nmap's default scripts |
+| `-sV` | Attempts to identify service versions |
+| `-p-` | Scans all TCP ports |
+| `-T4` | Uses a faster timing profile |
+| `-oN nmap_scan.txt` | Saves the scan output in a text file |
 
-The scan results were used to identify services that could be investigated further.
+Replace `<TARGET_IP>` with the Bluemoon address confirmed in the lab. The scan output should be used as the source of truth for the open-port and service list; no port numbers or versions are assumed in this report where they are not recorded in the repository text.
 
----
+### Evidence – Nmap scan
 
-## 5. Web Enumeration
+![Nmap scanning evidence](Scanning/image.png)
 
-After identifying the web service, DIRB was used to discover hidden directories and files hosted on the target web server.
+**Finding and interpretation:** the Nmap output is the evidence used to determine the services exposed by the target. These services guided the following web and FTP enumeration stages. When reviewing the screenshot, record the exact open ports, service names, and versions shown by your own scan rather than copying values from another walkthrough.
 
-**Command:**
+## 6. Enumeration – Web Service and QR Code
+
+### Objective
+
+The web service was enumerated to look for directories and files that were not immediately visible from the main page. DIRB was used to discover additional web paths.
+
+### Directory enumeration
 
 ```bash
 dirb http://<TARGET_IP>/
 ```
 
-During enumeration, a hidden directory named `/hidden_text` was discovered.
+The enumeration identified a hidden path named `/hidden_text`. Further inspection of the web content and page source revealed a QR-code image named `.QR_C0d3.png`.
 
-Further investigation of the directory and its page source revealed a QR code image.
+### QR-code retrieval and decoding
 
-**Discovered Resource:**
-
-```text
-/hidden_text
-.QR_C0d3.png
-```
-
-The QR code was investigated because it could contain information useful for accessing other services.
-
----
-
-## 6. QR Code Analysis
-
-The QR code image was downloaded from the target web server using Wget.
-
-**Command:**
+The image was downloaded with Wget:
 
 ```bash
 wget http://<TARGET_IP>/.QR_C0d3.png
 ```
 
-After downloading the image, ZBar was used to decode its contents.
-
-**Command:**
+The downloaded image was decoded with ZBar:
 
 ```bash
 zbarimg .QR_C0d3.png
 ```
 
-The decoded QR code revealed FTP login information.
+The decoded QR-code content provided FTP login information. This was an important finding because it connected the web-enumeration stage to the FTP-enumeration stage.
 
-This information was used during the next stage to investigate the FTP service.
+### Evidence – Web enumeration and QR-code analysis
 
----
+![Web enumeration evidence 1](Web%20Enumeration/image.png)
 
-## 7. FTP Enumeration
+![Web enumeration evidence 2](Web%20Enumeration/image2.png)
 
-The FTP service was accessed using the FTP command-line client.
+![Web enumeration evidence 3](Web%20Enumeration/image3.png)
 
-**Command:**
+![Web enumeration evidence 4](Web%20Enumeration/image4.png)
+
+![Web enumeration evidence 5](Web%20Enumeration/image5.jpeg)
+
+**Finding and interpretation:** the hidden web resource and QR-code image exposed information that was useful for accessing another service. Sensitive access information should not be stored in publicly retrievable web content. Access controls should be applied to sensitive directories and files.
+
+## 7. Enumeration and Initial Access – FTP to Robin
+
+### Objective
+
+The information decoded from the QR code was used to access the FTP service. I inspected the available files and retrieved the files needed for the next step.
+
+### FTP connection
 
 ```bash
 ftp <TARGET_IP>
 ```
 
-After establishing a connection, the available files were enumerated.
-
-The following files were identified:
+After connecting, I listed the available files and retrieved:
 
 ```text
 information.txt
 p_lists.txt
 ```
 
-Both files were downloaded for further investigation.
+The files were downloaded from the FTP session:
 
-**Commands:**
-
-```bash
+```text
 get information.txt
 get p_lists.txt
-```
-
-After downloading the files, the FTP session was closed.
-
-```bash
 bye
 ```
 
-The downloaded files provided information that was useful for the SSH password testing stage.
+The `p_lists.txt` file was then used as the password list for testing the Robin SSH account.
 
----
-
-## 8. SSH Password Brute-Force Attack
-
-Hydra was used to perform password brute-force testing against the SSH service.
-
-The username identified during the assessment was:
-
-```text
-robin
-```
-
-The previously downloaded `p_lists.txt` file was used as the password list.
-
-**Command:**
+### SSH password testing
 
 ```bash
 hydra -l robin -P p_lists.txt ssh://<TARGET_IP>
 ```
 
-Hydra tested the passwords against the SSH service and identified valid login credentials.
-
-The discovered credentials were then used to establish an SSH connection.
-
-**SSH Command:**
+Hydra identified a working password for the Robin account. I then used SSH to log in:
 
 ```bash
 ssh robin@<TARGET_IP>
 ```
 
-Successful authentication provided initial access to the Robin account.
+Successful SSH authentication provided the initial foothold on the target as **Robin**.
 
----
+### Evidence – Initial access
 
-## 9. Privilege Escalation: Robin to Jerry
+![Initial access evidence 1](Initial%20access/image1.png)
 
-After obtaining access to the Robin account, further enumeration was performed to identify possible privilege escalation opportunities.
+![Initial access evidence 2](Initial%20access/image2.png)
 
-### 9.1 Checking Sudo Permissions
+![Initial access evidence 3](Initial%20access/image3.png)
 
-The following command was executed to identify the sudo permissions available to the Robin account.
+![Initial access evidence 4](Initial%20access/image4.png)
 
-**Command:**
+**Finding and interpretation:** the FTP files supplied information that enabled password testing against SSH. The successful login demonstrated that the Robin account was accessible using a password contained in the retrieved list. FTP should be restricted to authorized users, sensitive files should not be exposed, and SSH should use strong authentication controls and rate limiting.
+
+## 8. Privilege Escalation – Robin to Jerry
+
+### Objective
+
+After obtaining the Robin account, I enumerated the account's permissions and inspected the files available to it to identify a local privilege-escalation opportunity.
+
+### Check sudo permissions
 
 ```bash
 sudo -l
 ```
 
-### 9.2 Investigating the Feedback Script
-
-Further investigation identified the following script:
+I then investigated the feedback script located at:
 
 ```text
 /home/robin/project/feedback.sh
 ```
 
-The script was inspected to understand how it handled user input and executed commands.
+The script was examined to understand how it processed input and executed commands. The insecure handling in the script provided the opportunity to move from the Robin account to the Jerry account.
 
-An insecure implementation in the script provided an opportunity to escalate privileges.
-
-The privilege escalation process was used to obtain access to the Jerry account.
-
-The current user was verified using:
+After the escalation, I checked the current account:
 
 ```bash
 whoami
 id
 ```
 
-**Result:** Successfully obtained access to the Jerry account.
+The identity check was used to verify that the session had changed to **Jerry** before proceeding to the next privilege-escalation stage.
 
----
+### Evidence – Robin to Jerry
 
-## 10. Privilege Escalation: Jerry to Root
+![Robin to Jerry evidence 1](Robin%20to%20Jerry/image1.png)
 
-After obtaining access to Jerry, additional system enumeration was performed.
+![Robin to Jerry evidence 2](Robin%20to%20Jerry/image2.png)
 
-### 10.1 Checking User Groups
+![Robin to Jerry evidence 3](Robin%20to%20Jerry/image3.png)
 
-The following commands were used to identify the current user's identity and group memberships.
+**Finding and interpretation:** the feedback script presented an unsafe privilege boundary. A script that executes commands with elevated permissions must not allow untrusted input to influence command execution. Input validation, safe command invocation, restrictive permissions, and removal of unnecessary elevated privileges would reduce this risk.
+
+## 9. Privilege Escalation – Jerry to ROOT
+
+### Objective
+
+ROOT access was compulsory for this practical. After obtaining Jerry, I enumerated the account's identity and group membership to look for permissions that could provide access to the host system.
+
+### Check identity and group membership
 
 ```bash
 id
 groups
 ```
 
-The investigation revealed that the user was a member of the Docker group.
+The output showed that Jerry belonged to the Docker group. Membership in this group is highly privileged because a user who can control the Docker daemon may be able to create a container that accesses the host filesystem.
 
-Docker group membership can provide highly privileged access to the host system because Docker allows containers to mount and access the host filesystem.
+### Docker privilege escalation
 
-### 10.2 Docker Privilege Escalation
-
-The following command was executed to mount the host filesystem inside an Alpine container.
-
-**Command:**
+I used the following command to mount the host filesystem inside an Alpine container and start a shell using the mounted filesystem as the root directory:
 
 ```bash
 docker run -v /:/mnt --rm -it alpine chroot /mnt sh
 ```
 
-The command performs the following operations:
-
-1. Starts an Alpine Linux container.
-2. Mounts the host filesystem at `/mnt`.
-3. Uses `chroot` to change the root directory to the mounted filesystem.
-4. Opens a shell with access to the host filesystem.
-
-The current user was then verified.
-
-**Command:**
+I then verified the effective user:
 
 ```bash
 whoami
 ```
 
-The output confirmed successful root access.
+The output confirmed that the shell had **root** privileges on the target system.
 
-**Result:** Successfully obtained root privileges.
+### Evidence – Jerry to ROOT
 
----
+![Jerry to ROOT evidence](Jerry%20to%20Root/image.png)
 
-## 11. Root Flag Capture
+**Finding and interpretation:** the Docker group membership provided a route to host-level privileges. Docker daemon access should therefore be treated as administrative access and granted only to trusted users. Users who do not require Docker administration should not be members of the Docker group.
 
-After successfully obtaining root access, the root directory was accessed to locate the final flag.
+## 10. ROOT Verification and Flag Capture
 
-**Commands:**
+### Objective
+
+The final stage was to verify that root access had been obtained and retrieve the root flag from the root directory.
+
+### Commands
 
 ```bash
+whoami
 cd /root
 ls -la
 cat root.txt
 ```
 
-The following root flag was successfully obtained:
+The `whoami` command confirmed the current account. After confirming root access, I navigated to `/root` and read the flag file.
+
+### Captured ROOT flag
 
 ```text
 Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}
 ```
 
-### Final Result
+**Result:** ROOT access was successfully obtained and the root flag was captured. This satisfies the requirement to demonstrate full compromise of the intentionally vulnerable lab machine.
 
-| Item | Result |
-|---|---|
-| Initial Access | Robin |
-| Intermediate Access | Jerry |
-| Final Access | Root |
-| Root Flag | Successfully Captured |
+## 11. Summary of Findings and Recommendations
 
----
-
-## 12. Vulnerability Findings
-
-The assessment identified several security weaknesses that contributed to the successful compromise of the target machine.
-
-| No. | Vulnerability | Description | Risk Level |
+| Stage | Finding | Security impact | Recommendation |
 |---|---|---|---|
-| 1 | Information Disclosure | Sensitive information was exposed through web resources and a QR code. | Medium |
-| 2 | FTP Information Exposure | Relevant information and password-list files were accessible through FTP. | Medium |
-| 3 | Weak Password | Weak credentials allowed access to the Robin account through SSH. | High |
-| 4 | Insecure Script | Improper handling of user input in the feedback script provided a privilege escalation opportunity. | High |
-| 5 | Excessive Docker Privileges | Docker group membership allowed escalation to root privileges. | Critical |
+| Web enumeration | Sensitive access information was recoverable from a web-accessible QR code. | Information disclosure may help an attacker access other services. | Do not publish credentials or sensitive operational information in web-accessible files. Restrict access to sensitive resources. |
+| FTP enumeration | Useful files, including a password list, were accessible through FTP. | Exposed files can support credential attacks against other services. | Restrict FTP access, remove sensitive files, and use SFTP where possible. |
+| SSH initial access | A password from the retrieved list worked for the Robin account. | Weak or reused passwords can permit unauthorized account access. | Enforce unique strong passwords, rate-limit authentication attempts, and consider key-based SSH authentication. |
+| Robin to Jerry | The feedback script provided an unsafe privilege-escalation path. | Unsafe privileged script execution can allow a lower-privileged user to gain another account's privileges. | Validate input, avoid unsafe shell execution, audit privileged scripts, and apply least privilege. |
+| Jerry to ROOT | Docker group membership allowed access to the host filesystem with root-level privileges. | Docker daemon control can result in full host compromise. | Limit Docker group membership and treat Docker administration as root-equivalent access. |
 
-*Risk levels are qualitative assessments based on the demonstrated impact in this laboratory environment.*
+## 12. Conclusion
 
-### 12.1 Security Recommendations
+The Bluemoon 2021 assessment demonstrated how several weaknesses can be chained together to compromise a Linux system. I began by discovering active devices on the Host-Only network, then used Nmap to identify the target's exposed services. Web enumeration revealed a hidden resource and QR code that provided FTP information. The FTP files supported password testing against SSH, which resulted in initial access as Robin.
 
-**Information Disclosure**
-- Avoid exposing sensitive information through publicly accessible web resources.
-- Restrict access to sensitive files and directories.
-- Regularly review web server configurations.
+I then investigated the Robin account and identified an insecure feedback script that allowed privilege escalation to Jerry. Finally, I found that Jerry's Docker group membership could be used to access the host filesystem and obtain ROOT privileges.
 
-**FTP Information Exposure**
-- Restrict FTP access to authorized users.
-- Avoid storing sensitive information in accessible FTP directories.
-- Use SFTP instead of unencrypted FTP.
+I verified the root account and successfully captured the root flag:
 
-**Weak Password**
-- Enforce strong password policies.
-- Use unique and complex passwords.
-- Implement login rate limiting and account lockout mechanisms.
-- Disable password-based SSH authentication where appropriate.
+`Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}`
 
-**Insecure Script**
-- Validate and sanitize user input.
-- Avoid executing user-controlled input through shell commands.
-- Review scripts that execute with elevated privileges.
-- Apply the principle of least privilege.
+The practical reinforced the importance of following a structured methodology, explaining the significance of each finding, preserving evidence at the relevant stage, and verifying the final impact of an exploit.
 
-**Excessive Docker Privileges**
-- Restrict Docker group membership to trusted administrators.
-- Monitor Docker access and container creation.
-- Avoid unnecessary privileged container configurations.
-- Treat Docker group membership as highly privileged access.
+## 13. Disclaimer
 
----
-
-## 13. Assessment Summary
-
-The following table summarizes the activities performed throughout the assessment.
-
-| Stage | Activity | Result |
-|---|---|---|
-| 1 | Network Discovery | Active devices identified |
-| 2 | Port Scanning | Target services enumerated |
-| 3 | Web Enumeration | Hidden web resources discovered |
-| 4 | QR Code Analysis | FTP information obtained |
-| 5 | FTP Enumeration | Relevant files downloaded |
-| 6 | SSH Password Testing | Robin account accessed |
-| 7 | Privilege Escalation | Jerry account accessed |
-| 8 | Docker Privilege Escalation | Root access obtained |
-| 9 | Flag Capture | Root flag successfully captured |
-
----
-
-## 14. Conclusion
-
-The Bluemoon 2021 Vulnerability Assessment practical demonstrated how multiple security weaknesses can be chained together to compromise a Linux-based system.
-
-The assessment began with network discovery and port scanning to identify the target machine and its available services.
-
-Further enumeration revealed hidden web resources and a QR code containing useful FTP information. The files obtained through FTP were then used during SSH password testing, which resulted in successful access to the Robin account.
-
-After obtaining initial access, further investigation revealed an insecure script that provided an opportunity to escalate privileges to the Jerry account.
-
-Finally, excessive Docker privileges allowed access to the host filesystem and successful escalation to root.
-
-The successful capture of the root flag demonstrated the impact of combining multiple vulnerabilities within a system.
-
-This practical improved my understanding of reconnaissance, enumeration, service analysis, credential attacks, Linux privilege escalation, and vulnerability assessment methodology.
-
-
-
-All activities were performed for educational purposes and to improve practical cybersecurity and vulnerability assessment skills.
-
-The techniques documented in this repository should only be used on systems where explicit authorization has been granted.
+This assessment was performed in an isolated virtual laboratory using the intentionally vulnerable Bluemoon 2021 machine from VulnHub. The activities were conducted for educational purposes only. The techniques described in this report must only be used on systems for which explicit authorization has been granted.
