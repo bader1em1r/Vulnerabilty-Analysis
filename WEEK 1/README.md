@@ -212,16 +212,3 @@ The comparison and real-world scenarios in this lab demonstrate that threats and
 Through this lab, I learned that cybersecurity is not only about identifying potential threats but also about discovering and fixing weaknesses before they can be exploited.
 
 Therefore, organizations should regularly assess their systems, apply security updates, enforce strong authentication, educate employees and implement appropriate security controls to maintain a secure computing environment.
-
----
-
-## 9. Learning Outcomes
-
-After completing this lab, I have learned to:
-
-1. Understand the definitions and characteristics of cybersecurity threats and vulnerabilities.
-2. Differentiate between threats and vulnerabilities using practical examples.
-3. Identify common cybersecurity threats, including phishing, malware, ransomware and DDoS attacks.
-4. Recognize common vulnerabilities, including weak passwords, outdated software and security misconfigurations.
-5. Explain how threats exploit vulnerabilities and how they contribute to cybersecurity risks.
-6. Understand the importance of security controls and vulnerability management in protecting information systems.
