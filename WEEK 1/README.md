@@ -176,24 +176,6 @@ Consider a company that stores customer information in an online database.
 2. **Vulnerability:** The database has weak authentication and allows easily guessed passwords.
 3. **Risk:** Customer information may be stolen, resulting in financial losses, privacy violations and damage to the company's reputation.
 
-### Simple Relationship Diagram
-
-```text
-       THREAT
-          |
-          | Exploits
-          v
-    VULNERABILITY
-          |
-          | Creates
-          v
-         RISK
-          |
-          | May result in
-          v
-     SECURITY IMPACT
-```
-
 **Important:** A vulnerability increases exposure to threats, but not every vulnerability will be exploited. Risk assessment considers factors such as the likelihood of exploitation and the potential impact.
 
 Organizations can reduce risks by identifying threats, fixing vulnerabilities and implementing appropriate security controls.
@@ -243,5 +225,3 @@ After completing this lab, I have learned to:
 4. Recognize common vulnerabilities, including weak passwords, outdated software and security misconfigurations.
 5. Explain how threats exploit vulnerabilities and how they contribute to cybersecurity risks.
 6. Understand the importance of security controls and vulnerability management in protecting information systems.
-
-**End of Lab 1.**
