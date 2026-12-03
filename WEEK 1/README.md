@@ -209,6 +209,4 @@ A threat is a potential source of harm, such as phishing, malware, ransomware or
 
 The comparison and real-world scenarios in this lab demonstrate that threats and vulnerabilities have different meanings but are closely connected. Threats may exploit vulnerabilities to cause security incidents, which can result in risks such as financial losses, data breaches, service disruptions and reputational damage.
 
-Through this lab, I learned that cybersecurity is not only about identifying potential threats but also about discovering and fixing weaknesses before they can be exploited.
-
 Therefore, organizations should regularly assess their systems, apply security updates, enforce strong authentication, educate employees and implement appropriate security controls to maintain a secure computing environment.
