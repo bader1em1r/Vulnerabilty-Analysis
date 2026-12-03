@@ -322,9 +322,3 @@ I then investigated the Robin account and identified an insecure feedback script
 I verified the root account and successfully captured the root flag:
 
 `Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}`
-
-The practical reinforced the importance of following a structured methodology, explaining the significance of each finding, preserving evidence at the relevant stage, and verifying the final impact of an exploit.
-
-## 13. Disclaimer
-
-This assessment was performed in an isolated virtual laboratory using the intentionally vulnerable Bluemoon 2021 machine from VulnHub. The activities were conducted for educational purposes only. The techniques described in this report must only be used on systems for which explicit authorization has been granted.
