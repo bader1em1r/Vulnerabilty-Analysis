@@ -1,5 +1,6 @@
 # Lab 4: Active Footprinting
 
+|---|---|
 | Lab Activity | Lab 4 – Active Footprinting |
 | Target Application | OWASP Juice Shop |
 | Attacker System | Kali Linux |
