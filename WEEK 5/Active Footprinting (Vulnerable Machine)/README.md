@@ -1,10 +1,16 @@
 # Lab 4: Active Footprinting
 
+## 1. Student Information
+
+| Details | Information |
 |---|---|
+| Name | Baderi Emir |
+| ID | 52215226061 |
 | Lab Activity | Lab 4 – Active Footprinting |
 | Target Application | OWASP Juice Shop |
 | Attacker System | Kali Linux |
 | Virtualization / Deployment | Oracle VirtualBox and Docker |
+| Testing Period | 19 November – 3 December 2026 |
 
 ---
 
