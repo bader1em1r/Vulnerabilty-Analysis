@@ -67,8 +67,6 @@ The discovery output showed active addresses on the Host-Only network, including
 
 ### Evidence – Reconnaissance
 
-![Reconnaissance evidence 1](Reconnaissance/image.png)
-
 ![Reconnaissance evidence 2](Reconnaissance/Image2.png)
 
 **Finding:** Host discovery identified active devices on the lab network. This established the candidates for the next stage, but service scanning was needed to confirm the Bluemoon target.
