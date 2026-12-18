@@ -6,7 +6,7 @@
 |---|---|
 | Name | Baderi Emir |
 | Subject | Vulnerability Analysis |
-| Lab | Week 8 – Chapter 5: Enumeration |
+| Lab |  Lab - C5 Enumeration |
 | Attacker Machines | Kali Linux, Windows 10 |
 | Target Machine | Metasploitable 2 |
 | Target IP Address | `192.168.56.103` |
