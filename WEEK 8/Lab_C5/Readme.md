@@ -775,15 +775,13 @@ metasploitable.localdomain
 
 Several services were discovered that were not included in the initial fast scan, including ports 512, 1099, 1524, 6667 and 8180.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-Service version detection provides important information about the software running on a target.
+![Version Detection](16_Version_Detection.png)
 
-Outdated software versions may contain publicly documented vulnerabilities that attackers can investigate.
+### Interpretation and risk 
 
-The presence of legacy services, database services and the exposed root shell increases the target's attack surface.
-
-This demonstrates why service version detection is important after an initial port scan.
+Nearly every service is a years-old release with publicly documented vulnerabilities, so an attacker can look up exploits for each exact version. Several are known compromised builds (vsftpd 2.3.4, UnrealIRCd), and a root bind shell is open on port 1524. Databases, legacy r-services, Telnet and VNC are all reachable from the network.
 
 **Risk Level: Critical / High**
 
@@ -814,15 +812,13 @@ No exact operating system match was identified.
 
 These results appeared inconsistent with the TTL findings and service information collected earlier.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-Nmap OS detection uses TCP/IP stack characteristics to estimate the operating system of a target.
+![OS Detection](17_OS_Detection.png)
 
-However, virtualization, network address translation and firewalls can affect fingerprinting accuracy.
+### Interpretation and risk 
 
-In this case, the result appeared to identify network or virtualization-related characteristics instead of the actual operating system.
-
-Based on the combined evidence from TTL fingerprinting, Samba and service version detection, the target was identified as a Linux system.
+OS fingerprinting depends on a clean network path and a mix of open and closed ports. A NAT device or firewall in the path distorts the result, so it should be cross-checked with service banners and TTL. The target is concluded to be Linux (Debian/Ubuntu-based) from combined evidence.
 
 **Risk Level: Low**
 
@@ -844,22 +840,20 @@ finger @192.168.56.103
 The command returned:
 
 ```text
-finger: connect: Connection refused
+finger @192.168.56.103 (run from Kali)
 ```
 
 The target responded, but the connection to the Finger service was refused.
 
 No user information was retrieved.
 
-Finger was also absent from the open services identified during Challenge 16.
+**Screenshot Evidence:**
 
-### Analysis and Security Risk
+![Finger Enumeration](18_Finger_Enumeration.png)
 
-The Finger protocol can expose information about users, including login details and other account information.
+### Interpretation and risk 
 
-If enabled without appropriate restrictions, it may provide attackers with useful information for reconnaissance and social engineering.
-
-In this test, the Finger service was not available, so no user information was disclosed.
+The finger daemon is not running, so no usernames, login times or real names leaked. A "refused" reply (as opposed to a timeout) shows the host is reachable and actively rejecting the connection. Had finger been enabled, an attacker could have listed logged-in users and last logins without authentication, which would help password guessing and social engineering.
 
 **Risk Level: Low on this target**
 
@@ -890,15 +884,13 @@ The enumeration identified the following services:
 
 Several RPC services were running on high dynamic ports that were not visible in the standard fast scan.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-RPC enumeration allows an attacker to discover services registered with the target's portmapper.
+![RPC Info](19_RPC_Info.png)
 
-The results provide a better understanding of the target's network services and their associated ports.
+### Interpretation and risk 
 
-The presence of NFS and mountd also supports the findings from Challenge 13, where the root filesystem was found to be exported.
-
-Exposing unnecessary RPC services increases the attack surface and may allow attackers to investigate additional service vulnerabilities.
+An unauthenticated user can map every RPC service and its port. The presence of mountd and nfs explains and confirms the exported root filesystem found in Challenge 13. The lock manager and status services have a history of vulnerabilities, and the dynamic ports widen the attack surface.
 
 **Risk Level: High**
 
@@ -923,24 +915,6 @@ The corrected scan used the DNSSEC script argument:
 sudo nmap -sU -sT -p53 --script dns-nsec-enum --script-args dns-nsec-enum.domains=metasploitable.localdomain 192.168.56.103
 ```
 
-Additional DNSSEC queries:
-
-```bash
-dig @192.168.56.103 example.com A +dnssec
-```
-
-```bash
-dig @192.168.56.103 example.com A +dnssec +cdflag
-```
-
-```bash
-dig @192.168.56.103 example.com DNSKEY +dnssec
-```
-
-```bash
-dig @192.168.56.103 . DNSKEY +dnssec
-```
-
 ### Findings
 
 The initial Nmap command failed to resolve the supplied hostname and reported:
@@ -963,21 +937,15 @@ status: SERVFAIL
 
 No DNSKEY records were successfully retrieved through these queries.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-DNSSEC helps protect DNS information through cryptographic authentication and integrity verification.
+![DNSSEC Enumeration](20_DNSSEC_Enumeration.png)
 
-NSEC records can reveal information about other names within a signed DNS zone because they identify the next record in the DNS name sequence.
+### Interpretation and risk 
 
-In this exercise, the Nmap NSEC enumeration did not discover any NSEC records.
+No hidden hostnames leaked. In a zone signed with NSEC, each record names the next one, so an attacker can walk the chain and list every host, including unpublished ones. NSEC3 reduces this by hashing names.
 
-Therefore, no hidden DNS names were disclosed through the tested NSEC enumeration.
-
-The unsuccessful DNS queries also indicate that the server did not successfully provide the requested DNSSEC records. However, the results alone are insufficient to conclusively prove that DNSSEC is disabled on every zone.
-
-NSEC3 uses hashed names and can reduce the information exposed through traditional NSEC enumeration.
-
-**Risk Level: Low on this target**
+**Risk Level: Low**
 
 ---
 
