@@ -271,41 +271,16 @@ Test whether the target allows anonymous LDAP access and whether directory infor
 ldapsearch -x -H ldap://192.168.56.103 -b "dc=example,dc=com"
 ```
 
-### Additional Port Check
-
-```bash
-nmap -sV -p 389 192.168.56.103
-```
-
 ### Findings
 
-The LDAP enumeration attempt was unsuccessful.
+- The command returned ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1).
+- No LDAP service is listening on port 389 of the target, so no directory data could be retrieved.
 
-The connection test initially showed:
+### Interpretation and risk 
 
-```text
-389/tcp filtered ldap
-```
+This error means the connection failed at the network level. It is different from "invalid credentials", which would mean LDAP is running but rejects anonymous binds. Because there is no LDAP service, no users, groups or descriptions leaked. Had anonymous bind been enabled, an attacker could have listed user accounts, group memberships and CN entries without credentials.
 
-After checking the network configuration, the scan returned:
-
-```text
-389/tcp closed ldap
-```
-
-The LDAP service was therefore not available on TCP port 389 during the test.
-
-No LDAP directory objects, usernames or group information could be retrieved.
-
-### Analysis and Security Risk
-
-An anonymous LDAP bind can expose directory information without requiring valid credentials if the server is configured insecurely.
-
-However, in this laboratory exercise, the target did not provide an accessible LDAP service on port 389.
-
-It is important to distinguish a connection failure from an anonymous bind rejection. A connection failure does not demonstrate that anonymous authentication was tested successfully.
-
-**Risk Level: Low on this target**
+**Risk Level: Low**
 
 ---
 
@@ -354,13 +329,9 @@ The `EXPN admin` command returned:
 
 This indicates that the EXPN command was not supported.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-SMTP enumeration can help attackers identify valid email accounts and usernames.
-
-The VRFY response provides information that can be used to build a list of potential accounts for further password attacks.
-
-The server banner also reveals software information that may help attackers investigate version-specific weaknesses.
+An unauthenticated attacker can build a list of valid local accounts by trying names and comparing the replies. Those names can then be used for password guessing against SSH, Telnet, FTP and SMB. The detailed banner also helps attackers choose version-specific exploits.
 
 **Risk Level: Medium**
 
@@ -389,15 +360,11 @@ No NTP peer information or stratum information was retrieved.
 
 The NTP service did not provide a response on UDP port 123 during the test.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-NTP enumeration can reveal time synchronization information, upstream servers and parts of an organization's network infrastructure.
+The target doesn't expose NTP, so nothing leaked. Had it responded, ntpq -p would have revealed the upstream time sources, the stratum level and the network's time topology. Exposed NTP servers can also be abused for amplification (DDoS) attacks and for mapping internal infrastructure.
 
-An exposed NTP service may also be abused in certain denial-of-service amplification attacks if improperly configured.
-
-In this test, no NTP information was successfully disclosed.
-
-**Risk Level: Low on this target**
+**Risk Level: Low**
 
 ---
 
@@ -426,15 +393,9 @@ The service was running on TCP port 21.
 
 The software name and version were disclosed without authentication.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-Service banners provide attackers with information about the software running on a target.
-
-The identified vsFTPd 2.3.4 release is associated with a known backdoor vulnerability, CVE-2011-2523.
-
-FTP also transmits credentials without encryption when standard FTP authentication is used.
-
-This makes the service an important security concern.
+A banner tells an attacker precisely which software to target. vsFTPd 2.3.4 is a known compromised release containing a backdoor (CVE-2011-2523), so this single line points to a possible remote shell. FTP also sends credentials in cleartext.
 
 **Risk Level: High**
 
@@ -472,17 +433,9 @@ The server also identified its system type as UNIX.
 
 Anonymous access was therefore permitted without a normal user password.
 
-The directory listing should be documented using the actual `pwd` and `ls` results captured during the practical exercise.
+### Interpretation and risk 
 
-### Analysis and Security Risk
-
-Anonymous FTP access allows users to connect to an FTP server without providing a normal account.
-
-If sensitive files are stored in directories accessible to anonymous users, unauthorized individuals may be able to retrieve them.
-
-If upload permissions are also enabled, attackers may potentially misuse the FTP service to store unwanted files.
-
-Combined with the outdated FTP software identified in Challenge 9, this service represents a significant security concern.
+Anyone on the network can log in without credentials. Even if the directory is empty today, anonymous access can expose sensitive files if they are placed there, and sometimes allows uploads that attackers misuse to host malware. Combined with the vsFTPd 2.3.4 backdoor from Challenge 9, this FTP service is a serious weak point.
 
 **Risk Level: High**
 
