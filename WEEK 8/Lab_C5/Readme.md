@@ -296,6 +296,10 @@ ldapsearch -x -H ldap://192.168.56.103 -b "dc=example,dc=com"
 - The command returned ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1).
 - No LDAP service is listening on port 389 of the target, so no directory data could be retrieved.
 
+**Screenshot Evidence:**
+
+![Anonymous LDAP Query](06_Anonymous_LDAP_Query.png)
+
 ### Interpretation and risk 
 
 This error means the connection failed at the network level. It is different from "invalid credentials", which would mean LDAP is running but rejects anonymous binds. Because there is no LDAP service, no users, groups or descriptions leaked. Had anonymous bind been enabled, an attacker could have listed user accounts, group memberships and CN entries without credentials.
@@ -349,6 +353,10 @@ The `EXPN admin` command returned:
 
 This indicates that the EXPN command was not supported.
 
+**Screenshot Evidence:**
+
+![SMTP VRFY EXPN](07_SMTP_VRFY_EXPN.png)
+
 ### Interpretation and risk 
 
 An unauthenticated attacker can build a list of valid local accounts by trying names and comparing the replies. Those names can then be used for password guessing against SSH, Telnet, FTP and SMB. The detailed banner also helps attackers choose version-specific exploits.
@@ -379,6 +387,10 @@ The command returned:
 No NTP peer information or stratum information was retrieved.
 
 The NTP service did not provide a response on UDP port 123 during the test.
+
+**Screenshot Evidence:**
+
+![NTP Enumeration](08_NTP_Enumeration.png)
 
 ### Interpretation and risk 
 
@@ -412,6 +424,10 @@ This identifies the FTP service as vsFTPd version 2.3.4.
 The service was running on TCP port 21.
 
 The software name and version were disclosed without authentication.
+
+**Screenshot Evidence:**
+
+![FTP Banner](09_FTP_Banner.png)
 
 ### Interpretation and risk 
 
@@ -452,6 +468,10 @@ The server returned:
 The server also identified its system type as UNIX.
 
 Anonymous access was therefore permitted without a normal user password.
+
+**Screenshot Evidence:**
+
+![Anonymous FTP login](10_Anonymous_FTP_Login.png)
 
 ### Interpretation and risk 
 
