@@ -97,6 +97,9 @@ The NetBIOS enumeration revealed the following information:
 - File server service (`<20>`) is registered.
 - Master browser and domain master browser roles are present.
 
+**Screenshot Evidence:**
+![NetBIOS Enumeration](01_NetBIOS_Enumeration.png)
+
 ### Interpretation and risk 
 
 An unauthenticated attacker learned the hostname, workgroup, and the fact that SMB is running, all without credentials. That tells them SMB (ports 139/445) is the next thing to probe for shares, users, and vulnerable Samba versions.
