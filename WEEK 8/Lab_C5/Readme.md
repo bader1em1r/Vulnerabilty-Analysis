@@ -98,6 +98,7 @@ The NetBIOS enumeration revealed the following information:
 - Master browser and domain master browser roles are present.
 
 **Screenshot Evidence:**
+
 ![NetBIOS Enumeration](01_NetBIOS_Enumeration.png)
 
 ### Interpretation and risk 
