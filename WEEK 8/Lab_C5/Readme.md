@@ -526,17 +526,15 @@ Other discovered service accounts included:
 - bind
 - postfix
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-SMB enumeration exposed a considerable amount of information about the target.
+![SMB NSE Enumeration](11_SMB_NSE_Enumeration_1.png)
 
-The attacker could identify the Samba version, host information and available user accounts without providing authentication credentials.
+![SMB NSE Enumeration 2](11_SMB_NSE_Enumeration_2.png)
 
-The service account names also reveal information about software and services installed on the system.
+### Interpretation and risk 
 
-Samba 3.0.20 is an outdated version associated with CVE-2007-2447.
-
-This information can help an attacker plan further security testing.
+SMB leaks the exact software version, naming details and a complete list of valid usernames to an unauthenticated user. The two enabled accounts are ready targets for password guessing against SSH, Telnet, FTP and SMB. Samba 3.0.20 is also a known vulnerable release (CVE-2007-2447). The service account names let an attacker map out the other software on the host.
 
 **Risk Level: High**
 
@@ -609,15 +607,15 @@ The `tmp` share could be mapped and listed anonymously.
 | Account Lockout Threshold | None |
 | Maximum Password Age | Not configured |
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-The null session configuration allows an unauthenticated user to retrieve information from the SMB service.
+![Enum4linux](12_Enum4linux_1.png)
 
-The discovered usernames, groups and shared directories provide useful information for further attacks.
+![Enum4linux 2](12_Enum4linux_2.png)
 
-The weak password policy also increases the risk of password guessing, particularly when no account lockout threshold is configured.
+### Interpretation and risk
 
-The exposed SMB shares may contain sensitive files or allow unauthorized file access, depending on their permissions.
+An unauthenticated attacker obtains the complete account list, group structure, shares and password policy. Having no lockout threshold and weak password rules makes brute-force attacks against msfadmin and user practical. The open tmp share may expose or accept files. Samba 3.0.20 is also vulnerable to CVE-2007-2447.
 
 **Risk Level: High**
 
@@ -647,15 +645,13 @@ This indicates that the root directory `/` is exported to all hosts through the 
 
 The NFS service was also identified through port 2049, while RPC portmapper was available on port 111.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-Exporting the root filesystem to all hosts creates a serious security weakness.
+![NFS Exports](13_NFS_Exports.png)
 
-Any machine permitted by the export configuration may potentially access a large portion of the target filesystem.
+### Interpretation and risk
 
-This could expose configuration files, system information, application data and other sensitive resources.
-
-If the export is writable, unauthorized users may also be able to modify files.
+Any machine on the network can mount the target's whole filesystem without credentials. This would expose system files, password hashes, configuration and application data, and, if writable, would allow modification of the host. It is one of the most severe misconfigurations possible for NFS.
 
 **Risk Level: Critical / High**
 
@@ -683,17 +679,15 @@ nmap -sU -p161 --script=snmp-processes 192.168.56.103
 - The `snmp-processes` script did not return process information.
 - This result agrees with Challenge 4, where `snmpwalk` returned a timeout.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-SNMP can expose valuable system information when a device allows unauthenticated or weakly authenticated queries.
+![SNMP NSE](14_SNMP_NSE.png)
 
-In this test, no system description or process list was successfully retrieved.
+### Interpretation and risk
 
-The `open|filtered` result is inconclusive because UDP scans cannot always distinguish between an open service that does not respond and a filtered service.
+No system description or process list leaked. The open|filtered state is inconclusive on its own, because UDP scanning can't distinguish a silent service from a dropped packet, but two independent tools gave the same result. Had SNMP v1/v2c been running with a default community string, an attacker could have read the OS details and running processes without authentication.
 
-However, both SNMP enumeration methods failed to retrieve information.
-
-**Risk Level: Low on this target**
+**Risk Level: Low**
 
 ---
 
@@ -726,15 +720,13 @@ The DNSRecon test returned no zone records.
 
 The domain used was `metasploitable.localdomain`, identified through the target's hostname information in earlier challenges.
 
-### Analysis and Security Risk
+**Screenshot Evidence:**
 
-An unrestricted DNS zone transfer can expose internal hostnames, IP addresses and other DNS records.
+![DNS Zone Transfer](15_DNS_Zone_Transfer.png)
 
-This information can help an attacker map an organization's internal network.
+### Interpretation and risk 
 
-In this exercise, the server did not provide the requested zone transfer records.
-
-The result indicates that the transfer was unsuccessful, although it does not independently prove that every DNS zone is securely configured.
+The server did not hand over a zone, so no hostnames, IP addresses or internal records leaked. The result is consistent with a correctly restricted server or a zone that isn't hosted there. Had the transfer succeeded, an attacker would have received every DNS record in the zone, giving a map of the internal network in a single request.
 
 **Risk Level: Low on this target**
 
