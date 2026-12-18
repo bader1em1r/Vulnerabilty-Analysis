@@ -97,13 +97,9 @@ The NetBIOS enumeration revealed the following information:
 - File server service (`<20>`) is registered.
 - Master browser and domain master browser roles are present.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-NetBIOS enumeration allows an attacker to discover information about a Windows-compatible network environment without requiring authentication.
-
-The hostname and workgroup provide useful information about the target's network identity. The registered file server service also indicates that SMB file-sharing functionality is active.
-
-An attacker could use this information to perform further SMB enumeration, identify shared folders and investigate potential weaknesses.
+An unauthenticated attacker learned the hostname, workgroup, and the fact that SMB is running, all without credentials. That tells them SMB (ports 139/445) is the next thing to probe for shares, users, and vulnerable Samba versions.
 
 **Risk Level: Medium**
 
@@ -122,19 +118,13 @@ nmap -F 192.168.56.103
 
 ### Findings
 
-- Target host was active.
-- Host response latency was approximately 0.0036 seconds.
-- 18 open TCP ports were identified.
-- Services included FTP, SSH, Telnet, SMTP, DNS, HTTP, SMB, NFS, MySQL, PostgreSQL, VNC and AJP.
+- Host is up with 0.0036s latency
+- 18 open TCP ports, including FTP, SSH, Telnet, SMTP, DNS, HTTP, SMB, NFS, MySQL, PostgreSQL, VNC, and AJP
 - Several legacy and cleartext services were exposed, including Telnet, rlogin and rsh.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-The scan revealed that the target exposes a large attack surface through multiple network services.
-
-Some of these services use outdated protocols or transmit information without encryption. This increases the possibility of information disclosure and unauthorized access.
-
-The `-F` option performs a fast scan of commonly used ports rather than every TCP port. Therefore, additional services may be discovered through a more comprehensive scan.
+The target exposes a very large attack surface. Many of these services are unencrypted or obsolete, and database and remote-access ports are reachable by anyone on the network. This scan only checks the top 100 ports, so a full scan (-p-) would likely find more.
 
 **Risk Level: High**
 
@@ -190,13 +180,9 @@ The DNS queries returned the following information:
 
 Different A record results between queries can occur because of DNS load balancing.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-DNS enumeration provides information about an organization's internet infrastructure.
-
-The discovered IP addresses, mail server and name servers help identify the services used by an organization.
-
-Although DNS records are publicly available by design, attackers can use this information during reconnaissance to identify possible targets and investigate DNS misconfigurations.
+DNS records are public by design, but together they map out an organization's infrastructure: its web servers, mail server, and DNS providers, plus the admin contact in the SOA record. Attackers use this during reconnaissance to choose targets (such as the mail server) and to look for subdomains and misconfigurations like zone transfers.
 
 **Risk Level: Low**
 
@@ -205,7 +191,7 @@ Although DNS records are publicly available by design, attackers can use this in
 ## Challenge 4: SNMPwalk Enumeration
 
 ### Objective
-Attempt to retrieve system information through SNMP using the default `public` community string.
+Enumerate system information (sysName, sysDescr, interfaces, uptime) via SNMP using the default public community string.
 
 ### Command
 
@@ -225,15 +211,11 @@ No SNMP agent responded to the request using the default community string.
 
 The UDP 161 check did not produce a usable SNMP response.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-SNMP is commonly used to monitor and manage network devices. If SNMP v1 or v2c is exposed with a default community string, an attacker may retrieve system descriptions, network interfaces, uptime and other system information.
+The target is not exposing SNMP, so no system details leaked through this channel. Had SNMP v1/v2c been running with the default public string, an attacker could have read the system description, interface list, uptime, and sometimes running processes, all without authentication.
 
-In this test, no SNMP information was successfully retrieved.
-
-The timeout indicates that the SNMP enumeration attempt was unsuccessful. It does not independently establish whether the service is disabled, filtered or configured to reject the request.
-
-**Risk Level: Low on this target**
+**Risk Level: Low**
 
 ---
 
@@ -270,15 +252,9 @@ The Kali results showed TTL=255, which differs from the Windows result.
 
 The two results were inconsistent. However, the Windows result was more consistent with other evidence collected from the target, including Samba, NetBIOS and NFS services.
 
-### Analysis and Security Risk
+### Interpretation and risk 
 
-TTL fingerprinting is a simple technique for estimating an operating system without requiring advanced scanning tools.
-
-However, TTL values are not definitive proof of an operating system. Network paths, routers, firewalls and virtualization can affect the observed values.
-
-Therefore, TTL results should be compared with other techniques such as Nmap OS detection and service version detection.
-
-The combined evidence supports identifying the target as a Linux system.
+TTL fingerprinting is quick and requires no special tools, but it is only a heuristic. The value an observer sees depends on the path, because routers and firewalls can answer on a host's behalf, and administrators can change default TTLs. It should always be confirmed with other methods such as nmap -O (Challenge 17) and service banners.
 
 **Risk Level: Low**
 
