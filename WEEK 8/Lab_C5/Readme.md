@@ -126,6 +126,10 @@ nmap -F 192.168.56.103
 - 18 open TCP ports, including FTP, SSH, Telnet, SMTP, DNS, HTTP, SMB, NFS, MySQL, PostgreSQL, VNC, and AJP
 - Several legacy and cleartext services were exposed, including Telnet, rlogin and rsh.
 
+**Screenshot Evidence:**
+
+![Fast Nmap Scan](02_Fast_Nmap_Scan.png)
+
 ### Interpretation and risk 
 
 The target exposes a very large attack surface. Many of these services are unencrypted or obsolete, and database and remote-access ports are reachable by anyone on the network. This scan only checks the top 100 ports, so a full scan (-p-) would likely find more.
@@ -184,6 +188,10 @@ The DNS queries returned the following information:
 
 Different A record results between queries can occur because of DNS load balancing.
 
+**Screenshot Evidence:**
+
+![DNS Records](03_DNS_Records.png)
+
 ### Interpretation and risk 
 
 DNS records are public by design, but together they map out an organization's infrastructure: its web servers, mail server, and DNS providers, plus the admin contact in the SOA record. Attackers use this during reconnaissance to choose targets (such as the mail server) and to look for subdomains and misconfigurations like zone transfers.
@@ -214,6 +222,10 @@ Timeout: No Response from 192.168.56.103
 No SNMP agent responded to the request using the default community string.
 
 The UDP 161 check did not produce a usable SNMP response.
+
+**Screenshot Evidence:**
+
+![SNMPwalk](04_SNMPwalk.png)
 
 ### Interpretation and risk 
 
@@ -255,6 +267,10 @@ A TTL value of 64 is commonly associated with Linux/Unix systems.
 The Kali results showed TTL=255, which differs from the Windows result.
 
 The two results were inconsistent. However, the Windows result was more consistent with other evidence collected from the target, including Samba, NetBIOS and NFS services.
+
+**Screenshot Evidence:**
+
+![TTL OS Fingerprinting](05_TTL_OS_Fingerprinting.png)
 
 ### Interpretation and risk 
 
